@@ -1,0 +1,2 @@
+-e ./DBDP-Agent[dev]
+-e ./DBDP-MCP

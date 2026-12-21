@@ -1,0 +1,550 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import 'shadcn/tailwind.css';
+@import '@fontsource-variable/jetbrains-mono';
+/*
+ * Pretendard 가변 폰트 (SIL OFL 1.1, 라이선스는 아래 CSS 파일 머리말에 들어 있다).
+ * 다이나믹 서브셋이라 한 벌이 92개로 쪼개져 있고, 브라우저는 화면에 실제로 쓰인 글자가
+ * 속한 조각만 unicode-range를 보고 내려받는다. 통짜 2MB를 받던 것을 이걸로 대신한다.
+ */
+@import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css';
+
+@custom-variant dark (&:is(.dark *));
+/*
+ * 노트북 브라우저처럼 낮은 화면. 대시보드 위젯이 스크롤 없이 들어가게 덜 중요한 줄을 숨긴다.
+ * 좁은 화면(lg 미만)은 스크롤하므로 숨기지 않는다.
+ */
+@custom-variant short (@media (max-height: 860px) and (min-width: 64rem));
+
+@theme inline {
+  --font-heading: var(--font-sans);
+  /*
+   * 한글과 영문을 Pretendard 한 벌로 쓴다. Pretendard는 Inter를 바탕으로 만들어져 영문도 함께
+   * 커버하므로, 한영이 섞인 문장에서 글자 높이와 굵기가 어긋나지 않는다.
+   */
+  --font-sans: 'Pretendard Variable', 'Apple SD Gothic Neo', sans-serif;
+  /*
+   * SQL 코드와 수치는 자릿수를 맞춰야 해서 고정폭을 쓴다. JetBrains Mono는 코드용으로 만들어
+   * 0과 O, 1과 l이 또렷하다. 한글은 없으므로 Pretendard로 넘어간다.
+   */
+  --font-mono: 'JetBrains Mono Variable', 'Pretendard Variable', ui-monospace, monospace;
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-brand: var(--brand);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  /*
+   * 모서리 (Figma 변수 컬렉션 SQLve Radius, 2026-12-09). 이 네 단계와 rounded-full만 쓴다.
+   * - xs 4px: 태그, 필, 작은 배지, 범례 네모
+   * - sm 8px: 버튼, 입력칸, 셀렉트, 메뉴, 탭, 실행계획 노드, 후보 행
+   * - md 12px: 안쪽 패널(실행계획 영역, 코드, Diff), 지표 카드
+   * - lg 18px: 큰 섹션 카드, 모달
+   */
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+}
+
+/*
+ * 와이어프레임 v5 기준 임시 색. 디자인 시스템이 확정되면 정리한다.
+ * 예) bg-brand-subtle, border-line, text-ink-secondary
+ * 브랜드 색(text-brand)은 위 @theme inline의 --color-brand(--brand)를 쓴다.
+ */
+@theme {
+  /*
+   * 공통 헤더 높이(56px). 화면 높이를 계산하는 곳(대시보드, SQL 분석)이 이 값을 함께 쓴다.
+   * 헤더 크기를 바꿀 때 여기만 고치면 된다.
+   */
+  --spacing-header: 3.5rem;
+
+  /*
+   * 그림자 (Figma 이펙트 스타일 shadow/, 2026-12-09). 새 값을 만들지 않고 이 여섯 가지만 쓴다.
+   * - xs: 실행계획 노드, 작은 버튼, 세그먼트 탭 / card: 큰 섹션 카드 / popover: 툴팁, 팝오버, 메뉴
+   * - modal: 모달 / input: 입력칸 안쪽 / selected: 고른 노드 링
+   */
+  --shadow-xs: 0 1px 3px 0 rgb(15 23 41 / 7%);
+  --shadow-card: 0 2px 12px 0 rgb(26 33 43 / 4%);
+  --shadow-popover: 0 4px 12px 0 rgb(0 0 0 / 12%);
+  --shadow-modal: 0 16px 40px 0 rgb(13 18 23 / 20%);
+  --shadow-input: inset 0 0 12px 0 rgb(138 147 160 / 30%);
+  --shadow-selected: 0 2px 8px 0 rgb(61 123 176 / 18%);
+
+  /* LIVE 표시의 막대. 부하 지표 갱신 주기(LIVE_METRICS_MS, 2초)와 같다 */
+  --animate-live-fill: live-fill 2s linear both;
+  @keyframes live-fill {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+
+  /* 대시보드 그래프 끝(가장 최근 값)의 점 뒤로 퍼지는 링. 지금도 값을 받고 있다는 표시다 */
+  --animate-live-ping: live-ping 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+  @keyframes live-ping {
+    0% {
+      transform: scale(1);
+      opacity: 0.45;
+    }
+    80%,
+    100% {
+      transform: scale(3);
+      opacity: 0;
+    }
+  }
+
+  /* 응답 시간 그래프에 새로 들어온 점. 한 번 커졌다가 제자리 크기로 돌아온다 */
+  --animate-point-pop: point-pop 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+  @keyframes point-pop {
+    0% {
+      transform: scale(0);
+      opacity: 0;
+    }
+    60% {
+      transform: scale(1.4);
+      opacity: 1;
+    }
+    100% {
+      transform: scale(1);
+    }
+  }
+
+  /* 지금 진행 중인 상태(예: 슬로우 쿼리 실행 중)의 점. 눈에 걸릴 만큼만 천천히 깜빡인다 */
+  --animate-blink-slow: blink-slow 2.4s ease-in-out infinite;
+  @keyframes blink-slow {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.25;
+    }
+  }
+
+  /* 분석 진행 창에서 지금 단계 점 뒤로 퍼지는 링. 한 번 퍼지고 잠깐 쉰 뒤 다시 퍼진다 */
+  --animate-step-pulse: step-pulse 1.5s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  @keyframes step-pulse {
+    0% {
+      transform: scale(1);
+      opacity: 0.45;
+    }
+    70%,
+    100% {
+      transform: scale(1.9);
+      opacity: 0;
+    }
+  }
+
+  /* 분석이 실패했을 때 위 아이콘이 톡 튀어나온 뒤 좌우로 짧게 흔들린다. 한 번만 */
+  --animate-fail-alert: fail-alert 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+  @keyframes fail-alert {
+    0% {
+      transform: scale(0.5);
+      opacity: 0;
+    }
+    30% {
+      transform: scale(1.08);
+      opacity: 1;
+    }
+    40% {
+      transform: scale(1) rotate(0deg);
+    }
+    52% {
+      transform: rotate(-10deg);
+    }
+    64% {
+      transform: rotate(8deg);
+    }
+    76% {
+      transform: rotate(-5deg);
+    }
+    88% {
+      transform: rotate(2deg);
+    }
+    100% {
+      transform: rotate(0deg);
+    }
+  }
+
+  /* 실패 아이콘의 느낌표. 막대가 위에서 아래로 그려지고, 이어서 점이 톡 찍힌다 (끝이 둥근 선) */
+  --animate-fail-mark-line: fail-mark-line 0.3s ease-out 0.15s both;
+  @keyframes fail-mark-line {
+    from {
+      stroke-dashoffset: 1;
+      opacity: 0;
+    }
+    1% {
+      opacity: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+      opacity: 1;
+    }
+  }
+  --animate-fail-mark-dot: fail-mark-dot 0.25s cubic-bezier(0.34, 1.56, 0.64, 1) 0.4s both;
+  @keyframes fail-mark-dot {
+    from {
+      transform: scale(0);
+    }
+    to {
+      transform: scale(1);
+    }
+  }
+
+  /*
+   * 포인트 컬러 (Figma design system > COLOR > "SQLve Blue (336791)", 2026-12-09, #193).
+   * 기준 색 --brand는 아래 :root에 있다. 포인트 컬러를 바꿀 때는 --brand와 이 네 값을 고치고,
+   * 토큰을 쓸 수 없어 값을 직접 적은 곳도 같이 고친다: assets/icons/sqlAnalysis.svg, lib/monaco.ts,
+   * dashboard/erdMap/erdHeat.ts, analysis/result/candidateEffectPanel.tsx(와 그 테스트)
+   * - strong: 누른 상태, 진한 글자 / accent: 밝은 강조 / subtle: 고른 항목 바탕 / surface: 아주 연한 바탕
+   */
+  --color-brand-strong: #26506f;
+  --color-brand-accent: #3d7bb0;
+  --color-brand-subtle: #e3edf6;
+  --color-brand-surface: #f1f6fb;
+  /*
+   * 정상, 성공, 추가됨 (Figma Status green/600, green/50). 포인트 컬러가 틸이던 때는 포인트 색이
+   * 이 뜻도 겸했지만, 파랑으로 바뀌면서 상태 색을 따로 둔다.
+   * - state-good: 아이콘, 테두리 같은 글자가 아닌 표시 (흰 바탕 3.95:1, 그래픽 기준 3:1 이상)
+   * - state-good-text: 글자 (green/700). green/600은 작은 글자에 4.5:1이 안 돼서 한 단계 진하게 둔다.
+   *   흰 바탕 5.41:1, state-good-bg 위 4.89:1, 회색 배지(#f2f4f6) 위 4.90:1 (PR #194 리뷰)
+   */
+  --color-state-good: #029359;
+  --color-state-good-text: #027a4a;
+  --color-state-good-bg: #e5f8ef;
+  --color-line: #e4e7ec;
+  --color-surface-selected: #eef2f6;
+  --color-ink: #0d1117;
+  --color-ink-secondary: #5b6472;
+  --color-ink-tertiary: #8a93a0;
+  /* 보고서의 판정 글자: 반려·초과, 대기·미확인 */
+  --color-state-bad: #b42318;
+  --color-state-warn: #a15c07;
+
+  /*
+   * SQL 분석 결과 화면 색 (와이어프레임 v7, #161). 지금은 이 화면에만 쓴다.
+   * 앱 전체 토큰을 v7로 바꿀 때 위 색과 합친다.
+   */
+  --color-result-canvas: #f4f5f7;
+  --color-result-ink: #191f28;
+  --color-result-body: #333d4b;
+  --color-result-sub: #4e5968;
+  --color-result-label: #6b7684;
+  --color-result-muted: #8b95a1;
+  --color-result-line: #e5e8eb;
+  --color-result-subtle: #f7f8fa;
+  --color-result-tint: #f9fafb;
+  --color-result-chip: #f2f4f6;
+  /* 비활성 요소, 점선 테두리 (Figma gray/300) */
+  --color-result-faint: #c9d0d9;
+  /* 고른 후보, 고른 노드, 고른 노드의 SQL 위치. 앱 포인트 컬러와 같다 */
+  --color-result-pick: var(--brand);
+  --color-result-pick-text: var(--color-brand-accent);
+  --color-result-pick-bg: var(--color-brand-surface);
+  /* 검증됨, 양호. 앱 상태 색과 같다 */
+  --color-result-good: var(--color-state-good-text);
+  --color-result-good-bg: var(--color-state-good-bg);
+  /* 실행계획 노드: 전체 실행시간의 50% 이상(병목), 20% 이상(주의) */
+  --color-result-bad: #f04452;
+  --color-result-bad-bg: #ffeef0;
+  /* 위험 글자 (Figma red/700). red/500은 아이콘과 테두리에만 쓴다 */
+  --color-result-bad-text: #c43d3d;
+  /* SQL 비교의 추가·삭제 줄. 분석 결과와 보고서가 같이 쓴다 */
+  --color-diff-add-bg: #f0faf3;
+  --color-diff-del-bg: #fdf2f2;
+  --color-diff-add-text: #1a7f37;
+  --color-diff-del-text: #c43d3d;
+  --color-result-warn: #f29111;
+  --color-result-warn-bg: #fef3e6;
+  --color-result-warn-text: #c2610c;
+
+  /* SQL 입력 화면 (와이어프레임 v7, #169): 에디터 위아래 줄과 오른쪽 기둥 바탕, 아웃라인 버튼 테두리 */
+  --color-input-panel: #f4f6f8;
+  --color-input-outline: #d5dbe3;
+}
+
+:root {
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0 0);
+  --primary: oklch(0.205 0 0);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.97 0 0);
+  --secondary-foreground: oklch(0.205 0 0);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.556 0 0);
+  --accent: oklch(0.97 0 0);
+  --accent-foreground: oklch(0.205 0 0);
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: oklch(0.922 0 0);
+  --input: oklch(0.922 0 0);
+  --ring: oklch(0.708 0 0);
+  --chart-1: oklch(0.87 0 0);
+  --chart-2: oklch(0.556 0 0);
+  --chart-3: oklch(0.439 0 0);
+  --chart-4: oklch(0.371 0 0);
+  --chart-5: oklch(0.269 0 0);
+  --radius: 0.625rem;
+  /* 포인트 컬러 (Figma 변수 SQLve Color/primary). 강조 메뉴, 주 버튼, SQL 키워드, 고른 항목에 쓴다 (#193) */
+  --brand: #336791;
+  --sidebar: oklch(0.985 0 0);
+  --sidebar-foreground: oklch(0.145 0 0);
+  --sidebar-primary: oklch(0.205 0 0);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.97 0 0);
+  --sidebar-accent-foreground: oklch(0.205 0 0);
+  --sidebar-border: oklch(0.922 0 0);
+  --sidebar-ring: oklch(0.708 0 0);
+}
+
+.dark {
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(0.205 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.922 0 0);
+  --primary-foreground: oklch(0.205 0 0);
+  --secondary: oklch(0.269 0 0);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+  --accent: oklch(0.269 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.556 0 0);
+  --chart-1: oklch(0.87 0 0);
+  --chart-2: oklch(0.556 0 0);
+  --chart-3: oklch(0.439 0 0);
+  --chart-4: oklch(0.371 0 0);
+  --chart-5: oklch(0.269 0 0);
+  --sidebar: oklch(0.205 0 0);
+  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-primary: oklch(0.488 0.243 264.376);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.269 0 0);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.556 0 0);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans;
+  }
+  /*
+   * 버튼은 손가락 커서를 쓴다. Tailwind v4 기본 스타일은 버튼 커서를 default로 바꿔 두어서 여기서 되돌린다.
+   * 비활성 버튼(disabled, aria-disabled="true")은 누를 수 없으므로 제외한다.
+   * 요소에 cursor-* 클래스를 주면 그쪽이 우선한다.
+   */
+  button:not(:disabled, [aria-disabled='true']),
+  [role='button']:not(:disabled, [aria-disabled='true']) {
+    cursor: pointer;
+  }
+}
+
+/*
+ * 인쇄(보고서 PDF 저장). A4 문서(`ReportPrint`)만 찍는다. 배경색이 빠지면 막대와 SQL의 바뀐 줄이
+ * 구분되지 않아 색을 그대로 찍는다. 알림(토스트)과 개발 도구 버튼은 PDF에 들어가지 않게 숨긴다.
+ */
+@page {
+  size: A4;
+  margin: 9mm 12.7mm 14mm;
+
+  @bottom-right {
+    content: counter(page) ' / ' counter(pages);
+    font-size: 9px;
+    color: #888;
+  }
+}
+
+@media print {
+  * {
+    print-color-adjust: exact;
+  }
+  [data-sonner-toaster],
+  .tsqd-parent-container {
+    display: none;
+  }
+  main {
+    padding: 0 !important;
+  }
+}
+
+/* React Flow의 실제 선택 상태를 노드와 SQL 위치에 같은 색으로 표시한다. */
+.result-plan-node.react-flow__node.selected {
+  border-radius: var(--radius-sm);
+  box-shadow:
+    0 0 0 3px var(--color-result-pick-text),
+    var(--shadow-selected);
+}
+
+.result-sql-diff {
+  container-type: inline-size;
+  --diff-font-family: var(--font-mono);
+  --diff-code-insert-background-color: var(--color-diff-add-bg);
+  --diff-code-delete-background-color: var(--color-diff-del-bg);
+  font-size: 11px;
+}
+.result-sql-diff .diff {
+  min-width: 100%;
+  width: max-content;
+  table-layout: auto;
+}
+.result-sql-diff .diff-line {
+  height: 20px;
+  line-height: 20px;
+}
+.result-sql-diff .diff-code {
+  white-space: pre;
+  word-break: normal;
+  padding-right: 16px;
+}
+.result-sql-diff .diff-decoration {
+  background: #f4f6f8;
+  color: var(--color-result-label);
+}
+.result-sql-diff .diff-decoration-content {
+  padding: 4px 12px;
+}
+.result-sql-diff .result-sql-linked {
+  position: relative;
+}
+/* 선택 범위 채우기: #3D7BB0 14%는 흰 바탕에서 #E3EDF6 정도로 보이고, 추가/삭제 줄 배경색 위에도 겹쳐 보인다. */
+.result-sql-diff .result-sql-linked > td {
+  background-image: linear-gradient(rgb(61 123 176 / 14%), rgb(61 123 176 / 14%));
+}
+.result-sql-diff .result-sql-linked > :first-child {
+  border-left: 1.5px solid #3d7bb0;
+}
+.result-sql-diff .result-sql-linked > :last-child {
+  border-right: 1.5px solid #3d7bb0;
+}
+.result-sql-diff .result-sql-range-start > td {
+  border-top: 1.5px solid #3d7bb0;
+}
+.result-sql-diff .result-sql-range-end > td {
+  border-bottom: 1.5px solid #3d7bb0;
+}
+/* 선택 테두리는 td 테두리로 그리므로, 모서리 칸 4개에 radius를 준다. collapse 모드에서는 radius가 무시된다. */
+.result-sql-diff .diff {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+.result-sql-diff .result-sql-range-start > :first-child {
+  border-top-left-radius: 4px;
+}
+.result-sql-diff .result-sql-range-start > :last-child {
+  border-top-right-radius: 4px;
+}
+.result-sql-diff .result-sql-range-end > :first-child {
+  border-bottom-left-radius: 4px;
+}
+.result-sql-diff .result-sql-range-end > :last-child {
+  border-bottom-right-radius: 4px;
+}
+.result-sql-diff .result-sql-selection-label {
+  position: absolute;
+  left: calc(100cqi - 16px);
+  transform: translateX(-100%);
+  white-space: nowrap;
+  border-radius: 0.25rem;
+  padding-inline: 6px;
+  background: var(--color-result-pick-text);
+  color: white;
+  font-size: 10px;
+  line-height: 16px;
+  text-align: left;
+  z-index: 1;
+}
+.result-sql-single .diff-gutter:nth-child(2),
+.result-sql-single .diff-gutter-col:nth-child(2) {
+  display: none;
+}
+.result-sql-diff .diff-code-insert::before {
+  content: '+ ';
+  color: var(--color-diff-add-text);
+}
+.result-sql-diff .diff-code-delete::before {
+  content: '− ';
+  color: var(--color-diff-del-text);
+}
+.result-sql-diff .token.keyword {
+  color: var(--color-result-body);
+  font-weight: 600;
+}
+.result-sql-diff .token.string,
+.result-sql-diff .token.number {
+  color: var(--color-result-label);
+}
+.result-sql-diff .token.comment {
+  color: var(--color-result-muted);
+  font-style: italic;
+}
+
+/* 소개 페이지 머리줄 높이: 64px 줄 + 아래 테두리 1px. 구간 높이와 스크롤 멈춤 위치가 이 값 하나를 쓴다 */
+:root {
+  --intro-header-height: 65px;
+}
+
+/* 소개 페이지에 있는 동안 <html>에 붙는 클래스(introPaging.ts).
+   버튼으로 구간에 내려갈 때도 구간 맨 위가 머리줄에 가리지 않게 한다 */
+html.intro-snap {
+  scroll-padding-top: var(--intro-header-height);
+}
+
+/* 구간 단위 스크롤. 넓은 화면에서만, 움직임 줄이기면 끈다.
+   화면보다 긴 구간은 그 안에서 평소처럼 스크롤된다 */
+@media (min-width: 64rem) and (prefers-reduced-motion: no-preference) {
+  html.intro-snap {
+    scroll-snap-type: y mandatory;
+  }
+  html.intro-snap [data-intro-step] {
+    scroll-snap-align: start;
+  }
+  /* 맨 아래(팀원)까지 내려갈 수 있게 페이지 끝에도 멈출 곳을 둔다 */
+  html.intro-snap main + footer {
+    scroll-snap-align: end;
+  }
+}
