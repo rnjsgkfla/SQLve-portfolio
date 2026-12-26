@@ -2,6 +2,14 @@
 
 SQLve는 개발자가 느린 SQL의 원인을 찾고, 데이터베이스 관리자(DBA)가 개선 후보를 검토하는 서비스입니다. **쿼리를 바꿔도 결과가 같은가? 실행 시간은 줄었는가?** 개발자는 두 질문에 대한 근거를 보고서에 담아 검토를 요청하고, DBA는 보고서를 바탕으로 승인 여부를 결정합니다.
 
+**[▶ 전체 시연 영상 보기 (3분 24초)](https://drive.google.com/file/d/1H3HIFtTTRV95EP5BwBGMxWkQUYZ492Zm/view)** · [주요 화면 6장면 (PDF)](https://drive.google.com/file/d/1be3n3s-W7f1U1FmSWHsZDnQsq1z65AZt/view) · [승인 요청과 튜닝 요청을 구분하는 코드](DBDP-Client/src/components/report/reportDecisionBar.tsx#L95-L138)
+
+[![SQLve 전체 시연 보기 · 매장 순매출 쿼리의 개선 후보 비교](docs/sqlve-demo.svg)](https://drive.google.com/file/d/1H3HIFtTTRV95EP5BwBGMxWkQUYZ492Zm/view)
+
+`00:22` 병목 알림 확인 · `01:29` 분석 목표 입력 · `01:53` 개선 후보 비교 · `02:35` DBA 검토 · `03:02` 대시보드 재확인
+
+매장별 순매출과 상품군 순위가 원본과 일치하는지 확인하고, 실행 시간이 14.3초에서 0.86초로 줄어든 후보를 검토합니다. 성능 수치와 승인·배포 과정은 TPC-DS 데이터를 활용한 시연 예시입니다.
+
 [개인 기여](#개인-기여) · [결과 비교 예시](#결과-비교-예시) · [시스템 구조](#시스템-구조) · [설계와 구현](#설계와-구현) · [실행과 검증](#실행과-검증)
 
 | 구분 | 내용 |
