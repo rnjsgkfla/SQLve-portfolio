@@ -10,7 +10,7 @@ SQLve는 개발자가 느린 SQL의 원인을 찾고, 데이터베이스 관리�
 
 매장별 순매출과 상품군 순위가 원본과 일치하는지 확인하고, 실행 시간이 14.3초에서 0.86초로 줄어든 후보를 검토합니다. 성능 수치와 승인·배포 과정은 TPC-DS 데이터를 활용한 시연 예시입니다.
 
-[개인 기여](#개인-기여) · [결과 비교 예시](#결과-비교-예시) · [시스템 구조](#시스템-구조) · [설계와 구현](#설계와-구현) · [실행과 검증](#실행과-검증)
+[개인 기여](#개인-기여) · [결과 비교 예시](#결과-비교-예시) · [시스템 아키텍처](#시스템-아키텍처) · [AI 아키텍처](#ai-아키텍처) · [설계와 구현](#설계와-구현) · [실행과 검증](#실행과-검증)
 
 | 구분 | 내용 |
 | --- | --- |
@@ -45,6 +45,21 @@ SQLve는 개발자가 느린 SQL의 원인을 찾고, 데이터베이스 관리�
 
 ## 시스템 구조
 
+### 시스템 아키텍처
+
+[![SQLve 시스템 아키텍처. 개발자와 DBA가 사용하는 웹 화면, 백엔드, 모니터링, AI 및 MCP 서버와 데이터베이스의 연결](docs/system-architecture.png)](docs/system-architecture.png)
+
+팀 프로젝트에서 사용한 배포 구성입니다. 운영 DB의 지표와 로그는 장애 원인을 찾는 데 사용합니다. 원본 SQL과 수정안은 스테이징 DB의 [같은 스냅샷에서 실행해 결과를 비교](DBDP-MCP/src/dbdp_mcp/tools/rewrite_comparison.py#L215-L254)합니다.
+
+### AI 아키텍처
+
+[![SQLve AI 아키텍처. 운영 경보와 SQL 점검을 진단한 뒤 백엔드가 재작성 여부를 결정하고 DBA가 보고서를 검토하는 흐름](docs/ai-architecture.png)](docs/ai-architecture.png)
+
+진단 결과에 따라 백엔드가 [SQL 재작성 여부](DBDP-Server/src/main/java/com/dbdbdeep/domain/report/service/ReportFlowService.java#L329-L338)를 결정합니다. 튜닝이 필요하면 제가 맡은 **Rewrite Agent**가 [DBA가 승인한 유사 사례](DBDP-Server/src/main/java/com/dbdbdeep/domain/rewrite/service/CaseSearchService.java#L34-L46)를 참고해 수정안을 만듭니다. 개발자는 검증을 통과한 후보가 있으면 승인을 요청합니다. 검증이 중단된 경우에도 보고서를 보내 [DBA에게 튜닝을 요청](DBDP-Client/src/components/report/reportDecisionBar.tsx#L95-L138)할 수 있습니다.
+
+<details>
+<summary>진단부터 보고서 작성까지 단계별 흐름 보기</summary>
+
 ```mermaid
 flowchart TD
     Q["개발자 · SQL 분석 요청"] --> QC["Query Check"]
@@ -60,6 +75,8 @@ flowchart TD
     R -->|"후보와 검증 근거"| B
     B --> UI["React · 보고서와 DBA 검토"]
 ```
+
+</details>
 
 | 사용자 | 화면에서 하는 일 | 구현 |
 | --- | --- | --- |
